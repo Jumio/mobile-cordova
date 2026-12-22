@@ -26,3 +26,7 @@ captures/
 .idea/vcs.xml
 *.iml
 .vscode/
+# Swift Package Manager generated files
+.build
+.swiftpm
+Package.resolved

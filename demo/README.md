@@ -7,9 +7,6 @@ Demonstrates how to use the JumioMobileSDK plugin.
 
 ## Hooks
 
-### iOS specific hook
-To build and run the iOS app, you need to add a hook in the `config.xml` iOS platform, which extends the generated Podfile. This script is located in the `scripts` folder, called `podEdit.js`, along with the extension, `podExtension`, that is copied to the Podfile.
-
 ### Android specific hook
 Currently, we need the add a `after_prepare` hook in the `config.xml` Android platform section, to modify the Java version of the build gradle. This script is located in the `scripts` folder, called `buildGradleEdit.js`.
 
@@ -17,7 +14,7 @@ Currently, we need the add a `after_prepare` hook in the `config.xml` Android pl
 ```
 cordova plugin add --link ../
 cordova platform add android && cordova prepare android
-cordova platform add ios && cordova prepare ios && cd platforms/ios && pod install
+cordova platform add ios && cordova prepare ios
 ```
 **_DISCLAIMER:_** The `platform add` and `prepare` commands need to be called separately due to Cordova limitations.
 

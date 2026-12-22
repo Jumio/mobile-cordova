@@ -4,6 +4,7 @@
 //  Copyright © 2021 Jumio Corporation All rights reserved.
 //
 
+import Cordova
 import Jumio
 import UIKit
 
@@ -12,9 +13,18 @@ class JumioMobileSDK: CDVPlugin, JumioPreloaderDelegate {
     fileprivate var jumio: Jumio.SDK?
     fileprivate var jumioVC: Jumio.ViewController?
     fileprivate var callbackId: String?
-    @objc public static let jumioMobileSDKInstance = JumioMobileSDK()
-    @objc class func jumioMobileSDK() -> JumioMobileSDK {
-        return jumioMobileSDKInstance
+
+    override func pluginInitialize() {
+        super.pluginInitialize()
+        registerLegacyClassName()
+    }
+
+    private func registerLegacyClassName() {
+        guard let bundleName = Bundle.main.infoDictionary?["CFBundleName"] as? String else { return }
+        let legacyName = "\(bundleName).JumioMobileSDK"
+        guard NSClassFromString(legacyName) == nil,
+              let placeholder = objc_allocateClassPair(NSObject.self, legacyName, 0) else { return }
+        objc_registerClassPair(placeholder)
     }
 
     @objc(initialize:) func initialize(_ command: CDVInvokedUrlCommand) {
@@ -70,11 +80,10 @@ class JumioMobileSDK: CDVPlugin, JumioPreloaderDelegate {
         }
     }
 
-    @objc(handleDeepLink:) func handleDeepLink(url: NSURL) -> Bool {
-        guard Jumio.SDK.handleDeeplinkURL(url as URL) else {
-            return false
-        }
-        return true
+    /// Cordova posts `CDVPluginHandleOpenURLNotification` for every URL that opens the app.
+    override func handleOpenURL(_ notification: Notification) {
+        guard let url = notification.object as? URL else { return }
+        _ = Jumio.SDK.handleDeeplinkURL(url)
     }
 
     @objc(setPreloaderFinishedBlock:) func setPreloaderFinishedBlock(_ command: CDVInvokedUrlCommand) {
@@ -527,6 +536,18 @@ extension JumioMobileSDK {
             customTheme.scanView.shutter = Jumio.Theme.Value(light: UIColor(hexString: light), dark: UIColor(hexString: dark))
         } else if let scanViewShutter = customizations["scanViewShutter"] as? String {
             customTheme.scanView.shutter = Jumio.Theme.Value(UIColor(hexString: scanViewShutter))
+        }
+
+        if let scanViewLoadingbarForeground = customizations["scanViewLoadingbarForeground"] as? [String: String?], let light = scanViewLoadingbarForeground["light"] as? String, let dark = scanViewLoadingbarForeground["dark"] as? String {
+            customTheme.scanView.loadingbarForeground = Jumio.Theme.Value(light: UIColor(hexString: light), dark: UIColor(hexString: dark))
+        } else if let scanViewLoadingbarForeground = customizations["scanViewLoadingbarForeground"] as? String {
+            customTheme.scanView.loadingbarForeground = Jumio.Theme.Value(UIColor(hexString: scanViewLoadingbarForeground))
+        }
+
+        if let scanViewLoadingbarBackground = customizations["scanViewLoadingbarBackground"] as? [String: String?], let light = scanViewLoadingbarBackground["light"] as? String, let dark = scanViewLoadingbarBackground["dark"] as? String {
+            customTheme.scanView.loadingbarBackground = Jumio.Theme.Value(light: UIColor(hexString: light), dark: UIColor(hexString: dark))
+        } else if let scanViewLoadingbarBackground = customizations["scanViewLoadingbarBackground"] as? String {
+            customTheme.scanView.loadingbarBackground = Jumio.Theme.Value(UIColor(hexString: scanViewLoadingbarBackground))
         }
 
         // Search Bubble

@@ -22,7 +22,7 @@ repositories {
 }
 
 ext {
-    SDK_VERSION = "4.19.+"
+    SDK_VERSION = "4.20.+"
 }
 
 dependencies {

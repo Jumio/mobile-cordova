@@ -1,20 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
-<plugin id="cordova-plugin-jumio-mobilesdk" version="4.19.1" xmlns="http://apache.org/cordova/ns/plugins/1.0"
+<plugin id="cordova-plugin-jumio-mobilesdk" version="4.20.0" xmlns="http://apache.org/cordova/ns/plugins/1.0"
         xmlns:android="http://schemas.android.com/apk/res/android">
     <name>JumioMobileSDK</name>
     <js-module name="JumioMobileSDK" src="www/JumioMobileSDK.js">
         <clobbers target="Jumio"/>
     </js-module>
-    <platform name="ios">
+    <engines>
+        <engine name="cordova-ios" version=">=8.0.0"/>
+    </engines>
+    <platform name="ios" package="swift">
         <config-file target="config.xml" parent="/*">
             <feature name="JumioMobileSDK">
                 <param name="ios-package" value="JumioMobileSDK"/>
             </feature>
         </config-file>
-        <header-file src="src/ios/JumioMobileSDK-Bridging-Header.h"/>
-        <source-file src="src/ios/JumioMobileSDK.swift"/>
-        <header-file src="src/ios/AppDelegate+Deeplinking.h"/>
-        <source-file src="src/ios/AppDelegate+Deeplinking.m"/>
 
         <preference name="CAMERA_USAGE_DESCRIPTION"
             default="This will allow ${PRODUCT_NAME} to take photos of your credentials."/>
@@ -31,20 +30,17 @@
             <array><string>TAG</string></array>
         </config-file>
 
+        <preference name="LOCATION_USAGE_DESCRIPTION"
+            default="This will allow ${PRODUCT_NAME} to determine your location during identity verification."/>
+        <config-file target="*-Info.plist" parent="NSLocationWhenInUseUsageDescription">
+            <string>$LOCATION_USAGE_DESCRIPTION</string>
+        </config-file>
+
         <preference name="NFC_USAGE_DESCRIPTION"
             default="This will allow ${PRODUCT_NAME} to scan NFC-capable documents."/>
         <config-file target="*-Info.plist" parent="NFCReaderUsageDescription">
             <string>$NFC_USAGE_DESCRIPTION</string>
         </config-file>
-
-        <podspec>
-            <config>
-                <source url="https://github.com/CocoaPods/Specs.git"/>
-            </config>
-            <pods use-frameworks="true">
-                <pod name="Jumio" spec="~> 4.19.0"/>
-            </pods>
-        </podspec>
     </platform>
 
     <platform name="android">

@@ -2,7 +2,7 @@
 
 Official Jumio Mobile SDK plugin for Apache Cordova
 
-This plugin is compatible with version 4.19.1 of the Jumio Android SDK and version 4.19.0 of the Jumio iOS SDK.
+This plugin is compatible with version 4.20.0 of the Jumio SDK.
 If you have questions, please reach out to your Account Manager or contact [Jumio Support](#support).
 
 # Table of Contents
@@ -21,7 +21,6 @@ If you have questions, please reach out to your Account Manager or contact [Jumi
 - [FAQ](#faq)
   - [Android Issues](#android-issues)
   - [iOS Issues](#ios-issues)
-    - [App Crash at Launch for iOS](#app-crash-at-launch-for-ios)
 - [Support](#support)
 
 ## Compatibility
@@ -29,7 +28,7 @@ With this release, we only ensure compatibility with the latest Cordova versions
 At the time of this release, the following minimum versions are supported:
 * Cordova: 13.0.0
 * Cordova Android: 15.1.0
-* Cordova iOS: 8.1.1
+* Cordova iOS: 8.2.0
 
 ## Setup
 Create Cordova project and add our plugin
@@ -38,14 +37,19 @@ cordova create MyProject com.my.project "MyProject"
 cd MyProject
 cordova platform add ios
 cordova platform add android
-cordova plugin add https://github.com/Jumio/mobile-cordova.git#v4.19.1
-cd platforms/ios && pod install
+cordova plugin add https://github.com/Jumio/mobile-cordova.git#v4.20.0
 ```
 
 ## Integration
 
 ### iOS
-Manual integration or dependency management via cocoapods possible, please see [the official documentation of the Jumio Mobile SDK for iOS](https://github.com/Jumio/mobile-sdk-ios/tree/master#basics)
+The Jumio iOS SDK is no longer published to CocoaPods (4.19.0 was the last version available there). The plugin adds it through **Swift Package Manager** (`https://github.com/Jumio/mobile-sdk-ios.git`, products `Jumio`, `JumioDefaultUI`, `JumioLiveness`, `JumioNFC`, `JumioLocalization`) using the Swift Package Manager support of Cordova iOS, so no `pod install` is needed. This requires the minimum Cordova iOS version listed under [Compatibility](#compatibility) and an iOS deployment target of 15.0 or higher.
+
+Please see [the official documentation of the Jumio Mobile SDK for iOS](https://github.com/Jumio/mobile-sdk-ios/tree/master#basics) for more information.
+
+#### Location
+
+If your workflow collects the device location, the plugin adds the `NSLocationWhenInUseUsageDescription` key to your Info.plist. You can customize the text by setting the `LOCATION_USAGE_DESCRIPTION` variable when you add the plugin (`--variable LOCATION_USAGE_DESCRIPTION="..."`).
 
 #### NFC
 
@@ -57,7 +61,7 @@ Check out the [Digital Identity setup guide](https://github.com/Jumio/mobile-sdk
 
 #### Device Risk
 
-To include Jumio's Device Risk functionality, you need to add `pod Jumio/DeviceRisk` to your Podfile.
+Device Risk is no longer added through a pod or package. It is now set up through the Jumio API together with the Iovation SDK. Please follow the [Risk Signal: Device Risk](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/integration_guide.md#risk-signal-device-risk) section of the iOS integration guide.
 
 ### Android
 Add required permissions for the products as described in chapter [Permissions](https://github.com/Jumio/mobile-sdk-android/blob/master/README.md#permissions)
@@ -68,8 +72,21 @@ To use the native Jumio Android component, your App needs to support AndroidX. T
 <preference name="AndroidXEnabled" value="true" />
 ```
 
+__Location permissions__    
+If your workflow collects the device location, declare the location permissions in your `config.xml`. They are requested at runtime and the user may grant only the approximate location. `USE_LOCATION_BUTTON` is needed by the Default UI on Android 17 and later.
+
+```xml
+<platform name="android">
+    <config-file target="AndroidManifest.xml" parent="/manifest" xmlns:android="http://schemas.android.com/apk/res/android">
+        <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+        <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+        <uses-permission android:name="android.permission.USE_LOCATION_BUTTON" />
+    </config-file>
+</platform>
+```
+
 __Upgrade Gradle build tools__    
-The plugin requires at least version 9.4.0 of the Android build tools. This transitively requires an upgrade of the Gradle wrapper to version 9.7.1 and an update to Java 17.
+The plugin requires at least version 9.4.0 of the Android build tools. This transitively requires an upgrade of the Gradle wrapper to version 9.7.1 and an update to Java 17. The Default UI of Jumio SDK 4.20.0 itself requires Android Gradle plugin 9.1.0 or higher, Gradle 9.3.1 or higher and compile SDK 37 or higher.
 
 If necessary, modify the Gradle Wrapper version in `android/gradle.wrapper/gradle-wrapper.properties`:
 
@@ -92,7 +109,7 @@ Jumio.initialize(<AUTHORIZATION_TOKEN>, <DATACENTER>);
 
 Datacenter can either be **US**, **EU** or **SG**.
 
-For more information about how to obtain an AUTHORIZATION_TOKEN, please refer to our [API Guide](https://jumio.github.io/kyx/integration-guide.html).
+For more information about how to obtain an AUTHORIZATION_TOKEN, please refer to our [API Guide](https://documentation.jumio.ai/docs/developer-resources/API/CreateUpdateAccounts/creating-and-updating-accounts).
 
 2. As soon as the SDK is initialized, the sdk is started by the following call.
 
@@ -160,6 +177,8 @@ You can pass the following customization options at [`Jumio.start`](demo/www/js/
 | scanViewTooltipBackground                       |
 | scanViewForeground                              |
 | scanViewShutter                                 |
+| scanViewLoadingbarForeground                    |
+| scanViewLoadingbarBackground                    |
 | searchBubbleBackground                          |
 | searchBubbleForeground                          |
 | searchBubbleOutline                             |
@@ -207,10 +226,10 @@ Jumio.start(successCallback, errorCallback, {
 ```
 
 ## Configuration
-For more information about how to set specific SDK parameters (callbackUrl, userReference, country, ...), please refer to our [API Guide](https://jumio.github.io/kyx/integration-guide.html#request-body).
+For more information about how to set specific SDK parameters (callbackUrl, userReference, country, ...), please refer to our [API Guide](https://documentation.jumio.ai/docs/developer-resources/API/CreateUpdateAccounts/creating-and-updating-accounts).
 
 ## Callback
-To get information about callbacks, Netverify Retrieval API, Netverify Delete API and Global Netverify settings and more, please read our [page with server related information](https://jumio.github.io/kyx/integration-guide.html#callback).
+To get information about callbacks, Netverify Retrieval API, Netverify Delete API and Global Netverify settings and more, please read our [page with server related information](https://documentation.jumio.ai/docs/developer-resources/callback).
 
 ## Result Objects
 JumioSDK will return a JSONObject `documentData` with all  extracted data in case of a successfully completed workflow and `error` in case of error. An error object always includes an error code and an error message.
@@ -310,33 +329,7 @@ Alternatively, it is also possible to set the key `manageAppVersionAndBuildNumbe
 ```
 
 ### iOS Localization
-After installing Cocoapods, please localize your iOS application using the languages provided at the following path:   
-`ios -> Pods -> Jumio -> Localizations -> xx.lproj`
-
-### App Crash at Launch for iOS
-If iOS application crashes immediately after launch and without additional information, but works fine for Android, please make sure the following lines have been added to your `Podfile`:
-```
-post_install do |installer|
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-      end
-    end
-end
-```
-
-If you are working with Xcode 15 and above, please make sure the following lines have been added to your `Podfile`:
-```
-post_install do |installer|
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-    end
-  end
-end
-```
-
-For more information, please refer to our [iOS guides](https://github.com/Jumio/mobile-sdk-ios#certified-liveness-vendor).
+Please localize your iOS application using the languages provided by the `JumioLocalization` product of the Jumio Swift package (Xcode: Package Dependencies -> mobile-sdk-ios -> Localization -> xx.lproj). Add your supported languages in the Info.plist under the `CFBundleLocalizations` key.
 
 # Support
 
